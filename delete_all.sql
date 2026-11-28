@@ -347,6 +347,8 @@ END $$;
 
 update auth_user  set password='$shiro2$argon2id$v=19$t=1,m=65536,p=4$kGr+Zs223DXF1iAQHmkq0w$u7VIjtwoBId7ToLQC9MnwTHXIX1HNarZ0jl+2wpMahk' WHERE id=1;
 
+update base_currency set archived='t' where codeISO not in ('TND','EUR','USD','CHF') ;
+
 
 -- Réactivation des clés étrangères
 SET session_replication_role = 'origin';

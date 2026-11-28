@@ -80,6 +80,15 @@ sudo mkdir -p /mnt/data/axelor-data /mnt/data/postgres-data
 sudo chown -R 1000:1000 /mnt/data/axelor-data
 sudo chown -R 999:999 /mnt/data/postgres-data
 
+ 
+ 
+docker compose stop saas-db
+sudo rm -rf /mnt/data/saas-postgres-data/*
+docker compose up -d saas-db
+docker compose exec backend npx prisma migrate reset --force
+docker compose exec backend npx prisma db push
+docker compose restart backend
+
 ---------------------------------------sans ansible---------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------si besoin de commit--------------------------------------------------------------------------------------
