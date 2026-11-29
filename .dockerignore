@@ -11,3 +11,11 @@ certs
 build.sh
 README.md
 Dockerfile
+
+
+
+.env
+.env.*
+backups
+*.log
+node_modules

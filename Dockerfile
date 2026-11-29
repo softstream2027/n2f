@@ -5,13 +5,15 @@
 #   Java 21 LTS - Tomcat 10.1.x (Jakarta EE 10) - PostgreSQL >= 16 (unaccent)
 #   Reverse proxy Caddy (TLS) devant Tomcat
 #
-# Build :
+# Build (voir rebuild.sh) :
+#   CUSTO_REV=$(git ls-remote https://github.com/softstream2027/n2f-custo.git main | cut -f1)
 #   DOCKER_BUILDKIT=1 docker build \
-#     --build-arg AOS_VERSION=v9.2.0 \
-#     --build-arg BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-#     --build-arg VCS_REF="$(git rev-parse --short HEAD)" \
-#     --build-arg SOURCE_URL="https://github.com/<org>/<repo>" \
-#     -t n2f:v1.0.0 .
+#     --build-arg CUSTO_REV="$CUSTO_REV" \
+#     -t n2f:1.1.0 .
+#
+# CUSTO_REV = dernier commit du module n2f-custo. Quand il change, seul le clone de ce module
+# et la compilation sont refaits ; les dépôts Axelor (figés sur un tag) restent en cache.
+# Plus besoin de --no-cache.
 #
 # Modules privés (le token n'est jamais écrit dans une couche) :
 #   --build-arg ADDITIONAL_MODULES="https://github.com/org/module-a.git|v1.0.0" \
@@ -34,8 +36,17 @@ ARG ADDITIONAL_MODULES=""
 RUN apk add --no-cache git
 WORKDIR /src
 
+# (A) Dépôts Axelor figés sur un tag : couche en cache tant que la version ne change pas
+RUN set -eu; \
+    git clone --depth 1 --branch "${WEBAPP_VERSION}" https://github.com/axelor/open-suite-webapp.git /src/webapp; \
+    git clone --depth 1 --branch "${AOS_VERSION}" https://github.com/axelor/axelor-open-suite.git /src/webapp/modules/axelor-open-suite; \
+    chmod +x /src/webapp/gradlew
+
+# (B) Modules qui bougent : cette couche est refaite quand CUSTO_REV change
+ARG CUSTO_REV=none
 RUN --mount=type=secret,id=git_token,required=false \
     set -eu; \
+    echo "n2f-custo rev: ${CUSTO_REV}"; \
     B64=""; \
     if [ -s /run/secrets/git_token ]; then \
       B64="$(printf 'x-access-token:%s' "$(cat /run/secrets/git_token)" | base64 | tr -d '\n')"; \
@@ -48,16 +59,13 @@ RUN --mount=type=secret,id=git_token,required=false \
         git clone --depth 1 ${ref:+--branch "$ref"} "$url" "$dest"; \
       fi; \
     }; \
-    clone https://github.com/axelor/open-suite-webapp.git "${WEBAPP_VERSION}" /src/webapp; \
-    clone https://github.com/axelor/axelor-open-suite.git "${AOS_VERSION}" /src/webapp/modules/axelor-open-suite; \
     clone https://github.com/softstream2027/n2f-custo.git "main" /src/webapp/modules/n2f-custo; \
     for module in ${ADDITIONAL_MODULES}; do \
       url="${module%%|*}"; ref=""; \
       case "$module" in *"|"*) ref="${module#*|}" ;; esac; \
       name="$(basename "$url" .git)"; \
       clone "$url" "$ref" "/src/webapp/modules/${name}"; \
-    done; \
-    chmod +x /src/webapp/gradlew
+    done
 
 ############################################
 # 2. BUILD (JDK 21 + cache Gradle)
@@ -70,11 +78,13 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends unzip \
     && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /app
-COPY --from=sources /src/webapp /app
-
-RUN --mount=type=cache,target=/root/.gradle,sharing=locked \
+# Les sources sont montées (lecture-écriture temporaire) au lieu d'être copiées :
+# le dossier de travail Gradle (build/, fichiers temporaires) n'est PAS stocké dans une couche.
+# Seuls /opt/webapp et /opt/reports sont conservés.
+RUN --mount=type=bind,from=sources,source=/src/webapp,target=/app,rw \
+    --mount=type=cache,target=/root/.gradle,sharing=locked \
     set -eux; \
+    cd /app; \
     ./gradlew --no-daemon --parallel --build-cache \
       -xtest -xcheck -xspotlessApply build; \
     WAR_COUNT="$(ls build/libs/*.war | wc -l)"; \

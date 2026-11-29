@@ -56,6 +56,10 @@ ansible-playbook -i inventory.ini install-n2f.yml -K \
   
 ------------------------------------------------------------------------------------------------------------------------------------------------
 
+ 
+code societer=matricule fiscal de tiers
+email officiel de chaima
+nom officiel de societer chaima
 
 
   
@@ -64,13 +68,40 @@ ansible-playbook -i inventory.ini install-n2f.yml -K \
 docker compose stop
 docker compose rm app
 docker rmi n2f:1.1.0
+
+docker builder prune -af          # supprime tout le cache de build
+  # docker image prune -f             # supprime les images sans nom (dangling)
+  # docker image prune -a -f          # supprime toutes les images non utilisées par un conteneur
+
+
 docker build --no-cache  --build-arg ADDITIONAL_MODULES=""   -t n2f:1.1.0 .
 
 
 docker compose up -d
 
 docker compose logs -f app
+----------------------------------------------
+ 
+ docker compose stop app
+docker compose rm -f app
+docker build --build-arg ADDITIONAL_MODULES="" -t n2f:1.1.0 .
+docker compose up -d
+docker image prune -f
+docker builder prune -f --keep-storage 5GB   # garde 5 Go de cache utile
+docker compose logs -f app
 
+ou
+
+docker compose stop app
+docker compose rm -f app
+docker build --build-arg ADDITIONAL_MODULES="" -t n2f:1.1.0 .
+docker compose up -d app
+docker image prune -f
+docker builder prune -f --keep-storage 5GB
+docker compose logs -f app
+
+
+----------------------------------------------
 
 ---------------------------------------si besoin de reset delete DB---------------------------------------------------------------------------------------------------------
 
@@ -88,6 +119,9 @@ docker compose up -d saas-db
 docker compose exec backend npx prisma migrate reset --force
 docker compose exec backend npx prisma db push
 docker compose restart backend
+
+docker compose pull backend
+docker compose up -d --force-recreate backend
 
 ---------------------------------------sans ansible---------------------------------------------------------------------------------------------------------
 

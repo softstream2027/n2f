@@ -6,6 +6,8 @@
 # Seul Caddy est exposé (80/443). Tout le reste reste interne à Docker.
 # Variables : voir .env.example (copier en .env, chmod 600)
 # Droits    : chown -R 1000:1000 /mnt/data/axelor-data
+#
+# Rebuild d'Axelor : ./rebuild.sh
 # ─────────────────────────────────────────────────────────────
 
 x-logging: &default-logging
@@ -54,6 +56,13 @@ services:
   # ───────────── AXELOR ─────────────
   app:
     <<: *hardened
+    # Build local : docker compose build app (ou ./rebuild.sh)
+    # CUSTO_REV = dernier commit du module n2f-custo ; il invalide le cache uniquement quand il change
+    build:
+      context: .
+      args:
+        ADDITIONAL_MODULES: ""
+        CUSTO_REV: ${CUSTO_REV:-none}
     image: n2f:1.1.0
     container_name: n2f-app
     # tini est déjà PID 1 dans l'image : pas de "init: true"
@@ -65,23 +74,21 @@ services:
       PGPASSWORD: ${DB_PASSWORD:?DB_PASSWORD manquant}
       PGDATABASE: ${DB_NAME:?DB_NAME manquant}
       JAVA_XMX: ${JAVA_XMX:-4096m}
-      #JAVA_OPTS: "-Daxelor.config.application.reset-password.enabled=true -Daxelor.config.application.base-url=https://${AXELOR_DOMAIN}"
+      # -Dmail.debug=true : à retirer une fois l'envoi d'e-mails validé (logs très verbeux)
       JAVA_OPTS: "-Dmail.debug=true -Daxelor.config.application.reset-password.enabled=true -Daxelor.config.application.base-url=https://${AXELOR_DOMAIN}"
+      # SMTP : les valeurs sensibles vont dans .env (chmod 600), jamais en clair dans ce fichier
       #AXELOR_CONFIG_MAIL_SMTP_HOST: smtp.gmail.com
       #AXELOR_CONFIG_MAIL_SMTP_PORT: 465
-      #AXELOR_CONFIG_MAIL_SMTP_USER: ${SMTP_USER:?}
-      #AXELOR_CONFIG_MAIL_SMTP_PASS: hddenndueohdadcw
-      #AXELOR_CONFIG_MAIL_SMTP_PASSWORD: hddenndueohdadcw
+      #AXELOR_CONFIG_MAIL_SMTP_USER: ${SMTP_USER}
+      #AXELOR_CONFIG_MAIL_SMTP_PASSWORD: ${SMTP_PASSWORD}
       #AXELOR_CONFIG_MAIL_SMTP_CHANNEL: ssl
-      #AXELOR_CONFIG_MAIL_SMTP_FROM: bassem.benabbes@gmail.com
-      #AXELOR_CONFIG_MAIL_FROM: bassem.benabbes@gmail.com
-      #AXELOR_CONFIG_LOGGING_LEVEL_ROOT: WARN
+      #AXELOR_CONFIG_MAIL_SMTP_FROM: ${SMTP_FROM}
+      #AXELOR_CONFIG_MAIL_FROM: ${SMTP_FROM}
       #AXELOR_CONFIG_MAIL_DEBUG: "true"
 
       APP_MODE: prod
       APP_LANGUAGE: fr
-      #APP_BASE_URL: https://${AXELOR_DOMAIN}
-      # L'entrypoint met DEBUG par défaut : trop verbeux en production INFO
+      # L'entrypoint met DEBUG par défaut : trop verbeux en production, INFO par défaut ici
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       # Réglages via variables AXELOR_CONFIG_<clé> (documentées par Axelor, prioritaires sur le fichier).
       # L'entrypoint gère déjà db.default.ddl=update, data.upload.dir, data.export.dir, etc.
@@ -91,14 +98,12 @@ services:
       APP_DEMO_DATA: ${APP_DEMO_DATA:-false}
       APP_LOAD_APPS: ${APP_LOAD_APPS:-}
       APP_LOGO: ${APP_LOGO:-img/n2f.png}
-      #AXELOR_CONFIG_APPLICATION_RESET_PASSWORD_ENABLED: "true"
       # ENCRYPTION_PASSWORD: ${ENCRYPTION_PASSWORD}
     expose:
       - "8080"
     volumes:
       - /mnt/data/axelor-data:/data
       - ./post-startup.d:/usr/local/bin/post-startup.d:ro
-      #- ./server.xml:/home/axelor/tomcat/conf/server.xml:ro
     depends_on:
       db:
         condition: service_healthy
