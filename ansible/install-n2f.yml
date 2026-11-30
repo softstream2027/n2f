@@ -65,6 +65,8 @@
     n2f_reset_redis: false         # avec n2f_reset_saas : vide aussi Redis (files de jobs)
     n2f_confirm_reset: ""          # doit valoir OUI pour n2f_reset_all ou n2f_reset_db
     n2f_dump_before_reset: true    # pg_dump dans n2f_backup_dir avant d'effacer
+    n2f_dump_retention_days: 14    # supprime les dumps avant-reset-*.sql plus anciens que N jours
+    n2f_build_cache_reserved: 3GB  # cache de build Docker conservé après l'installation
 
     # Valeurs effectives (ne pas modifier)
     reset_db_effective: "{{ (n2f_reset_db | bool) or (n2f_reset_all | bool) }}"
@@ -384,6 +386,18 @@
       async: 7200
       poll: 60
       changed_when: true
+
+    - name: Nettoyer le cache de build Docker (évite que /mnt/data grossisse à chaque installation)
+      ansible.builtin.command: docker builder prune -f --reserved-space {{ n2f_build_cache_reserved }}
+      changed_when: false
+      failed_when: false
+
+    - name: Supprimer les anciens dumps avant-reset
+      ansible.builtin.command: >-
+        find {{ n2f_backup_dir }} -maxdepth 1 -type f -name 'avant-reset-*.sql'
+        -mtime +{{ n2f_dump_retention_days }} -delete
+      changed_when: false
+      failed_when: false
 
     # ------------------------------------------------------------------ démarrage
     - name: Démarrer la stack

@@ -38,12 +38,33 @@ sudo apt update
 sudo apt install -y ansible-core
 
 cd /mnt/data/n2f/ansible
+  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-ansible-playbook -i inventory.ini install-n2f.yml -K \
+  
+  ansible-playbook -i inventory.ini install-n2f.yml -K \
+  -e n2f_reset_all=true \
+  -e n2f_reset_saas=true \
+  -e n2f_reset_redis=true \
+  -e n2f_confirm_reset=OUI \
+  -e n2f_git_update=true \
+  -e n2f_run_delete_all=true \
+  -e n2f_confirm_delete=OUI
+  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  
+  ansible-playbook -i inventory.ini install-n2f.yml -K \
+  -e n2f_reset_all=true \
+  -e n2f_reset_saas=true \
+  -e n2f_reset_redis=true \
+  -e n2f_confirm_reset=OUI \
+  -e n2f_git_update=true
+  
+  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  ansible-playbook -i inventory.ini install-n2f.yml -K \
   -e n2f_reset_all=true \
   -e n2f_reset_saas=true \
   -e n2f_reset_redis=true \
   -e n2f_confirm_reset=OUI
+  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   
   https://taysirflow.duckdns.org/#/ds/mail.root.email.conf.mail.account/edit
   
