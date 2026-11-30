@@ -21,6 +21,7 @@ docker compose up -d app
 
 # Nettoyage : ancienne image sans nom + cache de build au-delà de 5 Go
 docker image prune -f
-docker builder prune -f --keep-storage 5GB
+#docker builder prune -f --keep-storage 5GB
+docker builder prune -f --reserved-space 5GB
 
 docker compose logs -f app
