@@ -50,8 +50,9 @@ ansible-playbook -i inventory.ini install-n2f.yml -K \
   mail axelor smtp.gmail.com
   pwd axelor
  
-------------------------------------------------------------------------------------------------------------------------------------------------
+ -----------------------------------------------------------------
     exit
+    cd /mnt/data/n2f
  docker compose exec -T db psql -U sbsoft2026 -d sbsoft2026 -v ON_ERROR_STOP=1 < delete_all.sql
   
 ------------------------------------------------------------------------------------------------------------------------------------------------
@@ -64,6 +65,11 @@ nom officiel de societer chaima
 
   
 ---------------------------------------a chaque modif de code source---------------------------------------------------------------------------------------------------------
+
+cd /mnt/data/n2f
+./Rebuild.sh 
+
+ou bien:
 
 docker compose stop
 docker compose rm app
@@ -591,9 +597,7 @@ https://github.com/softstream2027
 #Activer l'envoi des e-mails du stream=true
 com.axelor.studio.db.AppBase.activateStreamEmailSending
 
-
-reste:
-pour les 6 menue il faut les creer dasn le fichier .csv sans Parent!
+ 
 ------------------
 
 
