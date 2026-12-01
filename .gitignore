@@ -16,16 +16,7 @@ certs
 *.log
 .clover
 .DS_Store
-.env
-.env.saas
 *.bak*
-.env
-.env
-.env.saas
-.env
-.env
-.env
-.env.saas
 /.env.vault
 /.env.saas.vault
-/vault.hcl
+#/vault.hcl
