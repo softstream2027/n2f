@@ -67,11 +67,13 @@ services:
     container_name: n2f-app
     # tini est déjà PID 1 dans l'image : pas de "init: true"
     stop_grace_period: 60s
+    env_file:
+      - path: .env.vault
+        required: true
     environment:
       PGHOST: db
       PGPORT: "5432"
       PGUSER: ${DB_USER:?DB_USER manquant}
-      PGPASSWORD: ${DB_PASSWORD:?DB_PASSWORD manquant}
       PGDATABASE: ${DB_NAME:?DB_NAME manquant}
       JAVA_XMX: ${JAVA_XMX:-4096m}
       # -Dmail.debug=true : à retirer une fois l'envoi d'e-mails validé (logs très verbeux)
@@ -127,9 +129,11 @@ services:
     image: postgres:18          # >= 16 requis par Axelor
     container_name: n2f-db
     stop_grace_period: 60s
+    env_file:
+      - path: .env.vault
+        required: true
     environment:
       POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ${DB_NAME}
     # Valeurs prudentes pour ~16 Gio de RAM hôte : à adapter à votre serveur
     command:
@@ -165,9 +169,11 @@ services:
     image: postgres:17-alpine
     container_name: saas-db
     stop_grace_period: 60s
+    env_file:
+      - path: .env.saas.vault
+        required: true
     environment:
       POSTGRES_USER: ${SAAS_DB_USER:?SAAS_DB_USER manquant}
-      POSTGRES_PASSWORD: ${SAAS_DB_PASSWORD:?SAAS_DB_PASSWORD manquant}
       POSTGRES_DB: ${SAAS_DB_NAME:?SAAS_DB_NAME manquant}
     volumes:
       - /mnt/data/saas-postgres-data:/var/lib/postgresql/data
@@ -207,10 +213,10 @@ services:
       redis:
         condition: service_healthy
     env_file:
-      - .env.saas
+      - path: .env.saas.vault
+        required: true
     environment:
       # Mot de passe avec @ : / ? # : l'encoder en pourcentage dans l'URL
-      DATABASE_URL: postgresql://${SAAS_DB_USER}:${SAAS_DB_PASSWORD}@saas-db:5432/${SAAS_DB_NAME}?schema=public
       REDIS_URL: redis://redis:6379
       AXELOR_BASE_URL: http://app:8080
     expose:
@@ -239,7 +245,8 @@ services:
     depends_on:
       - backend
     env_file:
-      - .env.saas
+      - path: .env.saas.vault
+        required: true
     expose:
       - "3000"
     mem_limit: 1g
@@ -250,9 +257,33 @@ services:
       - proxy-net
       - saas-net
 
+  vault:
+    <<: *hardened
+    image: hashicorp/vault:1.20
+    container_name: n2f-vault
+    environment:
+      VAULT_ADDR: http://127.0.0.1:8200
+      VAULT_DEV_ROOT_TOKEN_ID: ${VAULT_DEV_ROOT_TOKEN_ID:?VAULT_DEV_ROOT_TOKEN_ID manquant}
+      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200
+    command: server -dev
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8200/v1/sys/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    cap_add:
+      - IPC_LOCK
+    volumes:
+      - vault_data:/vault/file
+    ports:
+      - "127.0.0.1:8200:8200"
+    networks:
+      - vault-net
+
 volumes:
   caddy_data:
   caddy_config:
+  vault_data:
 
 networks:
   proxy-net:         # Caddy <-> app / backend / frontend
@@ -265,5 +296,8 @@ networks:
     driver: bridge
     internal: true
   saas-data-net:     # base SaaS + Redis, sans accès Internet
+    driver: bridge
+    internal: true
+  vault-net:
     driver: bridge
     internal: true

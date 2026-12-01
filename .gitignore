@@ -26,3 +26,6 @@ certs
 .env
 .env
 .env.saas
+/.env.vault
+/.env.saas.vault
+/vault.hcl

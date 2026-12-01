@@ -86,3 +86,20 @@ Le code d'Axelor modifié et exposé en réseau doit être proposé aux utilisat
 `--build-arg SOURCE_URL=<dépôt public>` au build (label OCI `source`) et ajoutez un lien
 « Source » visible dans l'application. Gardez dans ce dépôt public les modules de la
 solution, jamais `.env`, `.env.saas` ni les secrets.
+
+## Migration des secrets vers Vault
+
+Vault local écoute uniquement sur `127.0.0.1:8200`. Renseignez `VAULT_DEV_ROOT_TOKEN_ID` dans `.env`, puis migrez les secrets existants :
+
+```bash
+docker compose up -d vault
+VAULT_ADDR=http://127.0.0.1:8200 \
+VAULT_TOKEN="$(grep '^VAULT_DEV_ROOT_TOKEN_ID=' .env | cut -d= -f2-)" \
+./scripts/migrate-secrets-to-vault.sh
+
+VAULT_ADDR=http://127.0.0.1:8200 \
+VAULT_TOKEN="$(grep '^VAULT_DEV_ROOT_TOKEN_ID=' .env | cut -d= -f2-)" \
+./scripts/render-secrets-from-vault.sh
+```
+
+Les fichiers `.env.vault` et `.env.saas.vault` sont générés avec les permissions `0600` et ignorés par Git. Ils sont temporaires : ne les commitez pas. Après migration, conservez dans `.env` et `.env.saas` uniquement les variables non secrètes nécessaires au rendu. Le mode `server -dev` est destiné à une première migration; avant production, configurez un stockage persistent chiffré, TLS et une authentification forte.
