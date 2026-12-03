@@ -349,6 +349,8 @@ update auth_user  set password='$shiro2$argon2id$v=19$t=1,m=65536,p=4$kGr+Zs223D
 
 update base_currency set archived='t' where codeISO not in ('TND','EUR','USD','CHF') ;
 
+update account_Payment_Mode set generate_Bank_Order='N';
+
 
 -- Réactivation des clés étrangères
 SET session_replication_role = 'origin';

@@ -39,7 +39,7 @@ sudo apt install -y ansible-core
 
 cd /mnt/data/n2f/ansible
   ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
+cd /mnt/data/n2f/ansible
   
   ansible-playbook -i inventory.ini install-n2f.yml -K \
   -e n2f_reset_all=true \
@@ -149,6 +149,14 @@ docker compose restart backend
 
 docker compose pull backend
 docker compose up -d --force-recreate backend
+
+docker compose pull backend
+docker compose up -d --force-recreate backend
+
+docker compose pull frontend
+docker compose up -d --force-recreate frontend
+
+docker compose exec  db psql -U sbsoft2026 -d sbsoft2026
 
 ---------------------------------------sans ansible---------------------------------------------------------------------------------------------------------
 
