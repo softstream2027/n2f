@@ -39,6 +39,7 @@ sudo apt install -y ansible-core
 
 cd /mnt/data/n2f/ansible
   ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 cd /mnt/data/n2f/ansible
   
   ansible-playbook -i inventory.ini install-n2f.yml -K \
@@ -49,6 +50,7 @@ cd /mnt/data/n2f/ansible
   -e n2f_git_update=true \
   -e n2f_run_delete_all=true \
   -e n2f_confirm_delete=OUI
+  s
   ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   
   ansible-playbook -i inventory.ini install-n2f.yml -K \

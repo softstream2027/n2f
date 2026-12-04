@@ -353,6 +353,24 @@ update account_Payment_Mode set generate_Bank_Order='N';
 
 update base_Product set active_Company=1 where active_Company is null;
 
+update account_Tax set archived='t' where id not in(1,8);
+
+update account_Tax_line set value=8.1 where Tax  in(1,8);
+
+update account_Tax set code='TVA_C_8.1' where id=1;
+
+ update account_Tax set code='TVA_D_8.1' where id=8;
+ 
+ 
+ delete from account_account_management_sale_tax_set where account_account_management in(select id from account_account_management where Product_Family is not null and Product_Family!=6);
+ 
+ delete from account_account_management_purchase_tax_set where account_account_management in(select id from account_account_management where Product_Family is not null and Product_Family!=6);
+
+delete from account_account_management where Product_Family is not null and Product_Family!=6;
+
+delete from base_Product_Family where id !=6; 
+
+
 -- Réactivation des clés étrangères
 SET session_replication_role = 'origin';
 
