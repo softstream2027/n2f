@@ -351,6 +351,7 @@ update base_currency set archived='t' where codeISO not in ('TND','EUR','USD','C
 
 update account_Payment_Mode set generate_Bank_Order='N';
 
+update base_Product set active_Company=1 where active_Company is null;
 
 -- Réactivation des clés étrangères
 SET session_replication_role = 'origin';
