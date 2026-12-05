@@ -67,7 +67,7 @@ cd /mnt/data/n2f/ansible
   -e n2f_reset_redis=true \
   -e n2f_confirm_reset=OUI
   ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  
+  ttc=ht*(1+19/100)
   https://taysirflow.duckdns.org/#/ds/mail.root.email.conf.mail.account/edit
   
   mail axelor smtp.gmail.com
