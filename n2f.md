@@ -26,6 +26,7 @@ ssh -i ~/.ssh/mekkaoui.pem ubuntu@83.228.244.59
 cd /mnt/data
 df -h
 sudo chown -R ubuntu:ubuntu /mnt/data
+sudo chown ubuntu:ubuntu /mnt/data/mobile-n2f
 ------------------------------------------------------------------------------------------------------------------------------------------------
 # n2f
 git clone https://github.com/softstream2027/n2f.git
@@ -38,9 +39,6 @@ sudo apt update
 sudo apt install -y ansible-core
 
 cd /mnt/data/n2f/ansible
-  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-cd /mnt/data/n2f/ansible
   
   ansible-playbook -i inventory.ini install-n2f.yml -K \
   -e n2f_reset_all=true \
@@ -51,6 +49,26 @@ cd /mnt/data/n2f/ansible
   -e n2f_run_delete_all=true \
   -e n2f_confirm_delete=OUI
   
+  ------------------------------------------------------------------------------------------------------------------------------------------------
+  https://taysirflow.duckdns.org/#/ds/mail.root.email.conf.mail.account/list/1
+  
+    mail axelor smtp.gmail.com
+    activer email smtp dasn axelor : Compte par défaut Compte par défaut ssl smtp.gmail.com
+ 
+ 
+ https://taysirflow.duckdns.org/#/ds/birt.print.conf.birt.templates/edit/47
+    
+birt expense
+
+  pwd axelor
+ 
+ mobile app : sudo chown ubuntu:ubuntu /mnt/data/mobile-n2f
+ 
+ cd  /home/audaxis/Documents/axelor/Chaima/softstream-mobile/app/build/intermediates/apk/debug
+ 
+scp -i ~/.ssh/mekkaoui.pem /home/audaxis/Documents/axelor/Chaima/softstream-mobile/app/build/intermediates/apk/debug/app-debug.apk   ubuntu@83.228.244.59:/mnt/data/mobile-n2f/app-n2f.apk
+
+
   ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   
   ansible-playbook -i inventory.ini install-n2f.yml -K \
@@ -70,8 +88,8 @@ cd /mnt/data/n2f/ansible
   ttc=ht*(1+19/100)
   https://taysirflow.duckdns.org/#/ds/mail.root.email.conf.mail.account/edit
   
-  mail axelor smtp.gmail.com
-  pwd axelor
+
+ 
  
  -----------------------------------------------------------------
     exit
@@ -252,8 +270,7 @@ https://saas-taysirflow.duckdns.org/
 crontab -e
 0 2 * * * /mnt/data/n2f/backup.sh >> /mnt/data/backups/backup.log 2>&1
 
-activer email smtp dasn axelor : Compte par défaut Compte par défaut ssl smtp.gmail.com
-https://taysirflow.duckdns.org/#/ds/mail.root.email.conf.mail.account/list/1
+
 
 ---------------------------------------FIN Installation---------------------------------------------------------------------
 
@@ -616,8 +633,6 @@ n2f-app  |   Detail: Key (code, company, type_select)=(FY2026, 2, 1) already exi
 
 
 
-cd /home/audaxis/Documents/axelor/Chaima
-scp -i ~/.ssh/mekkaoui.pem app-n2f.apk  ubuntu@83.228.244.59:/mnt/data/mobile-n2f
 
 
 #Axelor std v8.4.8:

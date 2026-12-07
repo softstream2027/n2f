@@ -97,6 +97,7 @@ services:
       ADDITIONAL_PROPERTIES: "auth.local.basic-auth=indirect,direct"
       APP_DEMO_DATA: ${APP_DEMO_DATA:-false}
       APP_LOAD_APPS: ${APP_LOAD_APPS:-}
+      ENABLE_QUARTZ: ${ENABLE_QUARTZ:-false}
       APP_LOGO: ${APP_LOGO:-img/n2f.png}
       # ENCRYPTION_PASSWORD: ${ENCRYPTION_PASSWORD}
     expose:
