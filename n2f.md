@@ -69,6 +69,14 @@ birt expense
 scp -i ~/.ssh/mekkaoui.pem /home/audaxis/Documents/axelor/Chaima/softstream-mobile/app/build/intermediates/apk/debug/app-debug.apk   ubuntu@83.228.244.59:/mnt/data/mobile-n2f/app-n2f.apk
 
 
+https://taysirflow.duckdns.org/#/ds/meta.jobs/list/1
+
+Dans Administration → Jobs → Planifications, crée une planification avec ces valeurs :
+Classe : com.softstream.n2f.job.UserExpiryReminderJob
+Cron : 0 0 8 * * ? (tous les jours à 08:00)
+Toutes les 5 minutes	0 0/5 * * * ?
+Active : coché
+
   ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   
   ansible-playbook -i inventory.ini install-n2f.yml -K \
