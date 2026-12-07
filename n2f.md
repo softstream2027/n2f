@@ -50,37 +50,31 @@ cd /mnt/data/n2f/ansible
   -e n2f_confirm_delete=OUI
   
   ------------------------------------------------------------------------------------------------------------------------------------------------
-  https://taysirflow.duckdns.org/#/ds/mail.root.email.conf.mail.account/list/1
+
   
     mail axelor smtp.gmail.com
     activer email smtp dasn axelor : Compte par défaut Compte par défaut ssl smtp.gmail.com
  
- 
+   https://taysirflow.duckdns.org/#/ds/mail.root.email.conf.mail.account/list/1
+   
  https://taysirflow.duckdns.org/#/ds/birt.print.conf.birt.templates/edit/47
     
 birt expense
 
   pwd axelor
+  
+  https://taysirflow.duckdns.org/#/ds/meta.jobs/edit/9
+https://taysirflow.duckdns.org/#/ds/admin.root.templating.template/edit/4
  
- mobile app : sudo chown ubuntu:ubuntu /mnt/data/mobile-n2f
+ mobile app : 
+ sudo chown ubuntu:ubuntu /mnt/data/mobile-n2f
  
  cd  /home/audaxis/Documents/axelor/Chaima/softstream-mobile/app/build/intermediates/apk/debug
  
 scp -i ~/.ssh/mekkaoui.pem /home/audaxis/Documents/axelor/Chaima/softstream-mobile/app/build/intermediates/apk/debug/app-debug.apk   ubuntu@83.228.244.59:/mnt/data/mobile-n2f/app-n2f.apk
 
 
-https://taysirflow.duckdns.org/#/ds/meta.jobs/list/1
 
-Dans Administration → Jobs → Planifications, crée une planification avec ces valeurs :
-Classe : com.softstream.n2f.job.UserExpiryReminderJob
-Cron : 0 0 8 * * ? (tous les jours à 08:00)
-Toutes les 5 minutes	0 0/5 * * * ?
-Active : coché
-
-Étape 1 : créer le modèle d'e-mail
-
-Dans Administration → Modèles, copie ton modèle « Changed password » et règle-le ainsi :
-https://taysirflow.duckdns.org/#/ds/admin.root.templating.template/list/1
 
 
 

@@ -370,7 +370,7 @@ delete from account_account_management where Product_Family is not null and Prod
 
 delete from base_Product_Family where id !=6; 
 
-   update  Meta_Schedule set active='f';
+   update  Meta_Schedule set active='f' where name !='UserExpiryReminderJob on every day at 8h ';
 
 -- Réactivation des clés étrangères
 SET session_replication_role = 'origin';
