@@ -77,6 +77,29 @@ Cron : 0 0 8 * * ? (tous les jours à 08:00)
 Toutes les 5 minutes	0 0/5 * * * ?
 Active : coché
 
+Étape 1 : créer le modèle d'e-mail
+
+Dans Administration → Modèles, copie ton modèle « Changed password » et règle-le ainsi :
+https://taysirflow.duckdns.org/#/ds/admin.root.templating.template/list/1
+
+Champ	Valeur
+Nom	Rappel expiration accès (le job cherche ce nom exact)
+Type de média	Email
+Moteur de template	String Template
+Modèle	User
+À	$User.email$
+Sujet	Votre accès expire le $User.expiresOn; format="dd/MM/yyyy"$
+
+Contenu :
+Bonjour $User.name$,
+
+Votre accès à l'application expire le $User.expiresOn; format="dd/MM/yyyy HH:mm"$.
+
+Pour conserver l'accès à votre espace, merci de contacter votre administrateur afin de faire prolonger votre compte avant cette date.
+
+Cordialement,
+L'équipe Notes de frais
+
   ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   
   ansible-playbook -i inventory.ini install-n2f.yml -K \
