@@ -669,5 +669,24 @@ docker build --no-cache \
 
 
 
+(echo '"key","message","comment","context"'; \
+docker compose exec -T db psql -U sbsoft2026 -d sbsoft2026 -c "
+COPY (
+  SELECT t.message_key AS k, t.message_value AS m, NULL::text AS c, NULL::text AS x
+  FROM meta_translation t
+  WHERE t.language = 'fr'
+  ORDER BY t.message_key
+) TO STDOUT WITH (FORMAT csv, FORCE_QUOTE (k, m))
+") > messages_de.csv
+
+
+scp -i ~/.ssh/mekkaoui.pem  ubuntu@83.228.244.59:/mnt/data/n2f/messages_de.csv /home/audaxis/Documents/axelor/Chaima/n2f-custo/src/main/resources/i18n
+
+
+
+
+
+
+
 
 

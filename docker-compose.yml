@@ -251,6 +251,28 @@ services:
       - proxy-net
       - saas-net
 
+  # ───────────── MCP SERVER ─────────────
+  n2f-mcp-server:
+    <<: *hardened
+    image: softstream2027/n2f-mcp-server:main
+    pull_policy: always
+    container_name: n2f-mcp-server
+    environment:
+      AXELOR_BASE_URL: "${AXELOR_BASE_URL:?AXELOR_BASE_URL manquant}"
+      AXELOR_USERNAME: "${AXELOR_USERNAME:?AXELOR_USERNAME manquant}"
+      AXELOR_PASSWORD: "${AXELOR_PASSWORD:?AXELOR_PASSWORD manquant}"
+      MCP_HOST: "${MCP_HOST:-0.0.0.0}"
+      MCP_PORT: "${MCP_PORT:-3000}"
+    ports:
+      - "${MCP_PORT:-3000}:3000"
+    depends_on:
+      app:
+        condition: service_started
+    cap_drop:
+      - ALL
+    networks:
+      - axelor-net
+
 volumes:
   caddy_data:
   caddy_config:
