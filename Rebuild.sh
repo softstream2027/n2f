@@ -2,6 +2,9 @@
 # Rebuild et redémarrage d'Axelor (service "app" uniquement)
 set -euo pipefail
 
+# Éviter les demandes interactives "Username/Password" dans les scripts automatisés.
+export GIT_TERMINAL_PROMPT=0
+
 # Derniers commits des modules personnalisés : tout changement invalide leur couche de build.
 # Dépôts privés : GIT_TOKEN=xxx GITLAB_TOKEN=yyy ./Rebuild.sh
 if [ -n "${GIT_TOKEN:-}" ]; then
@@ -19,7 +22,15 @@ fi
 CUSTO_REV="$(git ls-remote "$CUSTO_URL" refs/heads/main | cut -f1)"
 [ -n "$CUSTO_REV" ] || { echo "Impossible de lire le dernier commit de n2f-custo"; exit 1; }
 CHATBOT_REV="$(git ls-remote "$CHATBOT_URL" refs/heads/main | cut -f1)"
-[ -n "$CHATBOT_REV" ] || { echo "Impossible de lire le dernier commit de softstream-chatbot"; exit 1; }
+if [ -z "$CHATBOT_REV" ]; then
+  if [ -z "${GITLAB_TOKEN:-}" ]; then
+    echo "Impossible de lire softstream-chatbot : dépôt GitLab privé ou inaccessible." >&2
+    echo "Définissez GITLAB_TOKEN puis relancez : GITLAB_TOKEN=... GIT_TOKEN=... ./Rebuild.sh" >&2
+  else
+    echo "Impossible de lire le dernier commit de softstream-chatbot avec GITLAB_TOKEN." >&2
+  fi
+  exit 1
+fi
 
 export CUSTO_REV CHATBOT_REV
 printf 'n2f-custo @ %s\nsoftstream-chatbot @ %s\n' "$CUSTO_REV" "$CHATBOT_REV"

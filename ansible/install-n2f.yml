@@ -26,6 +26,7 @@
 # Les secrets (.env) se passent via ansible-vault, par exemple :
 #   ansible-playbook install-n2f.yml -e @secrets.yml --ask-vault-pass
 #   avec secrets.yml (chiffré) contenant n2f_env_overrides (voir plus bas).
+#   Pour les modules privés : n2f_git_token et n2f_gitlab_token dans secrets.yml.
 
 - name: Installer la stack N2F
   hosts: n2f
@@ -76,6 +77,9 @@
     n2f_backup_hour: "2"
     n2f_backup_minute: "0"
     n2f_backup_dir: "{{ n2f_data_dir }}/backups"
+
+    n2f_git_token: ""              # optionnel : token GitHub privé n2f-custo
+    n2f_gitlab_token: ""           # requis si softstream-chatbot est privé
 
   pre_tasks:
     - name: Vérifier que la machine est sous Ubuntu
@@ -364,6 +368,52 @@
         - n2f_reset_redis | bool
       changed_when: true
 
+    # ------------------------------------------------------------------ révisions modules
+    - name: Résoudre le dernier commit de n2f-custo
+      become_user: "{{ n2f_user }}"
+      ansible.builtin.shell: |
+        set -eu
+        if [ -n "${GIT_TOKEN:-}" ]; then
+          URL="https://x-access-token:${GIT_TOKEN}@github.com/softstream2027/n2f-custo.git"
+        else
+          URL="https://github.com/softstream2027/n2f-custo.git"
+        fi
+        git ls-remote "$URL" refs/heads/main | awk '{print $1}'
+      args:
+        executable: /bin/bash
+      environment:
+        GIT_TERMINAL_PROMPT: "0"
+        GIT_TOKEN: "{{ n2f_git_token }}"
+      register: custo_revision
+      changed_when: false
+      no_log: true
+
+    - name: Résoudre le dernier commit de softstream-chatbot
+      become_user: "{{ n2f_user }}"
+      ansible.builtin.shell: |
+        set -eu
+        if [ -n "${GITLAB_TOKEN:-}" ]; then
+          URL="https://oauth2:${GITLAB_TOKEN}@gitlab.com/k8s-axelor/softstream-chatbot.git"
+        else
+          URL="https://gitlab.com/k8s-axelor/softstream-chatbot.git"
+        fi
+        git ls-remote "$URL" refs/heads/main | awk '{print $1}'
+      args:
+        executable: /bin/bash
+      environment:
+        GIT_TERMINAL_PROMPT: "0"
+        GITLAB_TOKEN: "{{ n2f_gitlab_token }}"
+      register: chatbot_revision
+      changed_when: false
+      no_log: true
+
+    - name: Vérifier les révisions des modules
+      ansible.builtin.assert:
+        that:
+          - custo_revision.stdout | length > 0
+          - chatbot_revision.stdout | length > 0
+        fail_msg: "Révision module inaccessible. Pour GitLab privé, définissez n2f_gitlab_token; pour GitHub privé, n2f_git_token."
+
     # ------------------------------------------------------------------ image
     - name: L'image {{ n2f_image }} existe-t-elle ?
       ansible.builtin.command: docker image inspect {{ n2f_image }}
@@ -376,12 +426,18 @@
         docker build
         {{ '--no-cache-filter sources' if (rebuild_effective | bool) else '' }}
         --build-arg AOS_VERSION={{ aos_version }}
+        --build-arg CUSTO_REV={{ custo_revision.stdout | quote }}
+        --build-arg CHATBOT_REV={{ chatbot_revision.stdout | quote }}
+        {{ '--secret id=git_token,env=GIT_TOKEN' if (n2f_git_token | length > 0) else '' }}
+        {{ '--secret id=gitlab_token,env=GITLAB_TOKEN' if (n2f_gitlab_token | length > 0) else '' }}
         --build-arg ADDITIONAL_MODULES=""
         -t {{ n2f_image }} .
       args:
         chdir: "{{ n2f_dir }}"
       environment:
         DOCKER_BUILDKIT: "1"
+        GIT_TOKEN: "{{ n2f_git_token }}"
+        GITLAB_TOKEN: "{{ n2f_gitlab_token }}"
       when: image_check.rc != 0 or (rebuild_effective | bool)
       async: 7200
       poll: 60

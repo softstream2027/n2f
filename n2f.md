@@ -56,6 +56,26 @@ cd /mnt/data/n2f/ansible
   -e n2f_run_delete_all=true \
   -e n2f_confirm_delete=OUI
   
+  
+   GITLAB_TOKEN='glpat-DBt_yMzkhQfzpfQD8dVw-WM6MQpvOjEKdToxcWV2cA8.01.171909ogb' ./Rebuild.sh
+   
+   cd /mnt/data/n2f/ansible
+
+GITLAB_TOKEN='glpat-DBt_yMzkhQfzpfQD8dVw-WM6MQpvOjEKdToxcWV2cA8.01.171909ogb'  \
+GIT_TOKEN='votre_token_github' \
+ansible-playbook -i inventory.ini install-n2f.yml -K \
+  -e n2f_reset_all=true \
+  -e n2f_reset_saas=true \
+  -e n2f_reset_redis=true \
+  -e n2f_confirm_reset=OUI \
+  -e n2f_git_update=true \
+  -e n2f_run_delete_all=true \
+  -e n2f_confirm_delete=OUI \
+  -e n2f_gitlab_token="$GITLAB_TOKEN" \
+  -e n2f_git_token="$GIT_TOKEN"
+  
+  
+   
   ------------------------------------------------------------------------------------------------------------------------------------------------
 
   
