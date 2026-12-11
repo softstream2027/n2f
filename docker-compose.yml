@@ -276,7 +276,7 @@ services:
   # ───────────── AGENT IA ─────────────
   n2f-agent-ai:
     <<: *hardened
-    image: ${DOCKERHUB_NAMESPACE:-softstream2027}/${IMAGE_NAME:-n2f-agent-ai}:latest
+    image: ${DOCKERHUB_NAMESPACE:-softstream2027}/${IMAGE_NAME:-n2f-agent-ai}:main
     pull_policy: always
     container_name: n2f-agent-ai
     ports:
