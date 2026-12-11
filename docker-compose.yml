@@ -58,11 +58,16 @@ services:
     <<: *hardened
     # Build local : docker compose build app (ou ./rebuild.sh)
     # CUSTO_REV = dernier commit du module n2f-custo ; il invalide le cache uniquement quand il change
+    # CHATBOT_REV = dernier commit du module n2f-chatbot ; il invalide le cache uniquement quand il change
     build:
       context: .
       args:
         ADDITIONAL_MODULES: ""
         CUSTO_REV: ${CUSTO_REV:-none}
+        CHATBOT_REV: ${CHATBOT_REV:-none}
+      secrets:
+        - git_token
+        - gitlab_token
     image: n2f:1.1.0
     container_name: n2f-app
     # tini est déjà PID 1 dans l'image : pas de "init: true"
@@ -302,6 +307,12 @@ services:
 volumes:
   caddy_data:
   caddy_config:
+
+secrets:
+  git_token:
+    environment: GIT_TOKEN
+  gitlab_token:
+    environment: GITLAB_TOKEN
 
 networks:
   proxy-net:         # Caddy <-> app / backend / frontend

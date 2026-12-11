@@ -2,17 +2,27 @@
 # Rebuild et redémarrage d'Axelor (service "app" uniquement)
 set -euo pipefail
 
-# Dernier commit du module custom : change => recompilation ; sinon tout reste en cache.
-# Dépôt privé : GIT_TOKEN=xxx ./Rebuild.sh
+# Derniers commits des modules personnalisés : tout changement invalide leur couche de build.
+# Dépôts privés : GIT_TOKEN=xxx GITLAB_TOKEN=yyy ./Rebuild.sh
 if [ -n "${GIT_TOKEN:-}" ]; then
-  URL="https://x-access-token:${GIT_TOKEN}@github.com/softstream2027/n2f-custo.git"
+  CUSTO_URL="https://x-access-token:${GIT_TOKEN}@github.com/softstream2027/n2f-custo.git"
 else
-  URL="https://github.com/softstream2027/n2f-custo.git"
+  CUSTO_URL="https://github.com/softstream2027/n2f-custo.git"
 fi
-CUSTO_REV="$(git ls-remote "$URL" main | cut -f1)"
+
+if [ -n "${GITLAB_TOKEN:-}" ]; then
+  CHATBOT_URL="https://oauth2:${GITLAB_TOKEN}@gitlab.com/k8s-axelor/softstream-chatbot.git"
+else
+  CHATBOT_URL="https://gitlab.com/k8s-axelor/softstream-chatbot.git"
+fi
+
+CUSTO_REV="$(git ls-remote "$CUSTO_URL" refs/heads/main | cut -f1)"
 [ -n "$CUSTO_REV" ] || { echo "Impossible de lire le dernier commit de n2f-custo"; exit 1; }
-export CUSTO_REV
-echo "n2f-custo @ ${CUSTO_REV}"
+CHATBOT_REV="$(git ls-remote "$CHATBOT_URL" refs/heads/main | cut -f1)"
+[ -n "$CHATBOT_REV" ] || { echo "Impossible de lire le dernier commit de softstream-chatbot"; exit 1; }
+
+export CUSTO_REV CHATBOT_REV
+printf 'n2f-custo @ %s\nsoftstream-chatbot @ %s\n' "$CUSTO_REV" "$CHATBOT_REV"
 
 # 1. Construire d'abord : l'application reste en marche pendant le build,
 #    et un build qui échoue ne la coupe pas.

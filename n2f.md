@@ -34,9 +34,16 @@ cd n2f/
 ls -la
 cp .env.example .env
 nano .env.saas
+
+nano .env
+
+AXELOR_PASSWORD=Soft!!...
+AI_API_KEY=gsk_...
+
 ---------------------------------------avec ansible---------------------------------------------------------------------------------------------------------
 sudo apt update
 sudo apt install -y ansible-core
+
 
 cd /mnt/data/n2f/ansible
   

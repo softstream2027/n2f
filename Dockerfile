@@ -7,17 +7,19 @@
 #
 # Build (voir rebuild.sh) :
 #   CUSTO_REV=$(git ls-remote https://github.com/softstream2027/n2f-custo.git main | cut -f1)
+#   CHATBOT_REV=$(git ls-remote https://gitlab.com/k8s-axelor/softstream-chatbot.git main | cut -f1)
 #   DOCKER_BUILDKIT=1 docker build \
 #     --build-arg CUSTO_REV="$CUSTO_REV" \
+#     --build-arg CHATBOT_REV="$CHATBOT_REV" \
 #     -t n2f:1.1.0 .
 #
-# CUSTO_REV = dernier commit du module n2f-custo. Quand il change, seul le clone de ce module
-# et la compilation sont refaits ; les dépôts Axelor (figés sur un tag) restent en cache.
-# Plus besoin de --no-cache.
-#
-# Modules privés (le token n'est jamais écrit dans une couche) :
+# CUSTO_REV et CHATBOT_REV sont les derniers commits des modules personnalisés. Quand l'un change,
+# seul les clones des modules qui bougent sont refaits ; les dépôts Axelor restent en cache.
+
+# Modules privés (les tokens ne sont jamais écrits dans une couche) :
 #   --build-arg ADDITIONAL_MODULES="https://github.com/org/module-a.git|v1.0.0" \
-#   --secret id=git_token,env=GIT_TOKEN
+#   --secret id=git_token,env=GIT_TOKEN \
+#   --secret id=gitlab_token,env=GITLAB_TOKEN
 #
 # Licence : Axelor est sous AGPLv3. Si vous modifiez le code et l'exposez sur
 # un réseau, SOURCE_URL doit pointer vers les sources correspondantes.
@@ -42,24 +44,36 @@ RUN set -eu; \
     git clone --depth 1 --branch "${AOS_VERSION}" https://github.com/axelor/axelor-open-suite.git /src/webapp/modules/axelor-open-suite; \
     chmod +x /src/webapp/gradlew
 
-# (B) Modules qui bougent : cette couche est refaite quand CUSTO_REV change
+# (B) Modules qui bougent : cette couche est refaite quand CUSTO_REV ou CHATBOT_REV change
 ARG CUSTO_REV=none
+ARG CHATBOT_REV=none
 RUN --mount=type=secret,id=git_token,required=false \
+    --mount=type=secret,id=gitlab_token,required=false \
     set -eu; \
     echo "n2f-custo rev: ${CUSTO_REV}"; \
-    B64=""; \
+    echo "softstream-chatbot rev: ${CHATBOT_REV}"; \
+    GH_B64=""; \
+    GL_B64=""; \
     if [ -s /run/secrets/git_token ]; then \
-      B64="$(printf 'x-access-token:%s' "$(cat /run/secrets/git_token)" | base64 | tr -d '\n')"; \
+      GH_B64="$(printf 'x-access-token:%s' "$(cat /run/secrets/git_token)" | base64 | tr -d '\n')"; \
+    fi; \
+    if [ -s /run/secrets/gitlab_token ]; then \
+      GL_B64="$(printf 'oauth2:%s' "$(cat /run/secrets/gitlab_token)" | base64 | tr -d '\n')"; \
     fi; \
     clone() { \
-      url="$1"; ref="$2"; dest="$3"; \
-      if [ -n "$B64" ]; then \
-        git -c "http.extraheader=Authorization: Basic ${B64}" clone --depth 1 ${ref:+--branch "$ref"} "$url" "$dest"; \
+      url="$1"; ref="$2"; dest="$3"; auth=""; \
+      case "$url" in \
+        https://github.com/*) auth="${GH_B64}" ;; \
+        https://gitlab.com/*) auth="${GL_B64}" ;; \
+      esac; \
+      if [ -n "$auth" ]; then \
+        git -c "http.extraheader=Authorization: Basic ${auth}" clone --depth 1 ${ref:+--branch "$ref"} "$url" "$dest"; \
       else \
         git clone --depth 1 ${ref:+--branch "$ref"} "$url" "$dest"; \
       fi; \
     }; \
     clone https://github.com/softstream2027/n2f-custo.git "main" /src/webapp/modules/n2f-custo; \
+    clone https://gitlab.com/k8s-axelor/softstream-chatbot.git "main" /src/webapp/modules/softstream-chatbot; \
     for module in ${ADDITIONAL_MODULES}; do \
       url="${module%%|*}"; ref=""; \
       case "$module" in *"|"*) ref="${module#*|}" ;; esac; \
