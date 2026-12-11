@@ -75,8 +75,8 @@ scp -i ~/.ssh/mekkaoui.pem /home/audaxis/Documents/axelor/Chaima/softstream-mobi
 
 
 
-
-
+ cd  /home/audaxis/Documents/axelor/Chaima/bba/n2f-mobile/android/app/build/outputs/apk/dev/debug
+scp -i ~/.ssh/mekkaoui.pem /home/audaxis/Documents/axelor/Chaima/bba/n2f-mobile/android/app/build/outputs/apk/dev/debug/app-dev-debug.apk  ubuntu@83.228.244.59:/mnt/data/mobile-n2f/app-n2f.apk
 
   ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   

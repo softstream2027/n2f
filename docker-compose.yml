@@ -273,6 +273,32 @@ services:
     networks:
       - axelor-net
 
+  # ───────────── AGENT IA ─────────────
+  n2f-agent-ai:
+    <<: *hardened
+    image: ${DOCKERHUB_NAMESPACE:-softstream2027}/${IMAGE_NAME:-n2f-agent-ai}:latest
+    pull_policy: always
+    container_name: n2f-agent-ai
+    ports:
+      - "${SERVER_PORT:-3001}:3001"
+    environment:
+      SERVER_PORT: "${SERVER_PORT:-3001}"
+      AI_API_KEY: "${AI_API_KEY:?AI_API_KEY manquant}"
+      LLM_MODEL: "${LLM_MODEL:-openai/gpt-oss-20b}"
+      AXELOR_MCP_URL: "${AXELOR_MCP_URL:-http://host.docker.internal:${MCP_PORT:-3000}}"
+      AXELOR_MCP_ENDPOINT: "${AXELOR_MCP_ENDPOINT:-/mcp}"
+      EXPENSE_TOOL_NAME: "${EXPENSE_TOOL_NAME:-search_expenses,search_expense_lines}"
+      MCP_REQUEST_TIMEOUT: "${MCP_REQUEST_TIMEOUT:-30s}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      n2f-mcp-server:
+        condition: service_started
+    cap_drop:
+      - ALL
+    networks:
+      - axelor-net
+
 volumes:
   caddy_data:
   caddy_config:
