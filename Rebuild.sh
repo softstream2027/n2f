@@ -21,7 +21,7 @@ fi
 
 CUSTO_REV="$(git ls-remote "$CUSTO_URL" refs/heads/main | cut -f1)"
 [ -n "$CUSTO_REV" ] || { echo "Impossible de lire le dernier commit de n2f-custo"; exit 1; }
-CHATBOT_REV="$(git ls-remote "$CHATBOT_URL" refs/heads/main | cut -f1)"
+CHATBOT_REV="$(git ls-remote "$CHATBOT_URL" refs/heads/n2f-axelor-9 | cut -f1)"
 if [ -z "$CHATBOT_REV" ]; then
   if [ -z "${GITLAB_TOKEN:-}" ]; then
     echo "Impossible de lire softstream-chatbot : dépôt GitLab privé ou inaccessible." >&2

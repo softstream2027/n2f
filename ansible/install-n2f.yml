@@ -397,7 +397,7 @@
         else
           URL="https://gitlab.com/k8s-axelor/softstream-chatbot.git"
         fi
-        git ls-remote "$URL" refs/heads/main | awk '{print $1}'
+        git ls-remote "$URL" refs/heads/n2f-axelor-9 | awk '{print $1}'
       args:
         executable: /bin/bash
       environment:

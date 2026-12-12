@@ -7,7 +7,7 @@
 #
 # Build (voir rebuild.sh) :
 #   CUSTO_REV=$(git ls-remote https://github.com/softstream2027/n2f-custo.git main | cut -f1)
-#   CHATBOT_REV=$(git ls-remote https://gitlab.com/k8s-axelor/softstream-chatbot.git main | cut -f1)
+#   CHATBOT_REV=$(git ls-remote https://gitlab.com/k8s-axelor/softstream-chatbot.git refs/heads/n2f-axelor-9 | cut -f1)
 #   DOCKER_BUILDKIT=1 docker build \
 #     --build-arg CUSTO_REV="$CUSTO_REV" \
 #     --build-arg CHATBOT_REV="$CHATBOT_REV" \
@@ -73,7 +73,7 @@ RUN --mount=type=secret,id=git_token,required=false \
       fi; \
     }; \
     clone https://github.com/softstream2027/n2f-custo.git "main" /src/webapp/modules/n2f-custo; \
-    clone https://gitlab.com/k8s-axelor/softstream-chatbot.git "main" /src/webapp/modules/softstream-chatbot; \
+    clone https://gitlab.com/k8s-axelor/softstream-chatbot.git "n2f-axelor-9" /src/webapp/modules/softstream-chatbot; \
     for module in ${ADDITIONAL_MODULES}; do \
       url="${module%%|*}"; ref=""; \
       case "$module" in *"|"*) ref="${module#*|}" ;; esac; \
