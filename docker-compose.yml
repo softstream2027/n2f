@@ -279,30 +279,61 @@ services:
       - axelor-net
 
   # ───────────── AGENT IA ─────────────
+  agent-db:
+    <<: *hardened
+    image: pgvector/pgvector:pg16
+    container_name: n2f-agent-db
+    environment:
+      POSTGRES_DB: n2f_agent
+      POSTGRES_USER: n2f
+      POSTGRES_PASSWORD: ${AGENT_DB_PASSWORD:?AGENT_DB_PASSWORD manquant}
+    volumes:
+      - /mnt/data/agent-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U n2f -d n2f_agent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - agent-db-net
+
   n2f-agent-ai:
     <<: *hardened
     image: ${DOCKERHUB_NAMESPACE:-softstream2027}/${IMAGE_NAME:-n2f-agent-ai}:main
     pull_policy: always
     container_name: n2f-agent-ai
     ports:
-      - "${SERVER_PORT:-3001}:3001"
+      - "127.0.0.1:3001:3001"
     environment:
-      SERVER_PORT: "${SERVER_PORT:-3001}"
-      AI_API_KEY: "${AI_API_KEY:?AI_API_KEY manquant}"
-      LLM_MODEL: "${LLM_MODEL:-openai/gpt-oss-20b}"
-      AXELOR_MCP_URL: "${AXELOR_MCP_URL:-http://n2f-mcp-server:3000}"
-      AXELOR_MCP_ENDPOINT: "${AXELOR_MCP_ENDPOINT:-/mcp}"
-      EXPENSE_TOOL_NAME: "${EXPENSE_TOOL_NAME:-search_expenses,search_expense_lines}"
-      MCP_REQUEST_TIMEOUT: "${MCP_REQUEST_TIMEOUT:-30s}"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      DB_URL: jdbc:postgresql://agent-db:5432/n2f_agent
+      DB_USER: n2f
+      DB_PASSWORD: ${AGENT_DB_PASSWORD}
+      AGENT_API_KEY: ${AGENT_API_KEY:?AGENT_API_KEY manquant}
+      AGENT_ADMIN_API_KEY: ${AGENT_ADMIN_API_KEY:?AGENT_ADMIN_API_KEY manquant}
+      AXELOR_MCP_URL: http://n2f-mcp-server:3000
+      AXELOR_MCP_ENDPOINT: /mcp
+      AGENT_DEFAULT_PROVIDER: groq
+      GROQ_API_KEY: ${GROQ_API_KEY:?GROQ_API_KEY manquant}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?GEMINI_API_KEY manquant}
+      AGENT_VISION_PROVIDER: gemini
+      AGENT_DEFAULT_CURRENCY: TND
+      EMBEDDING_API_KEY: ${GEMINI_API_KEY}
+      EMBEDDING_BASE_URL: https://generativelanguage.googleapis.com/v1beta/openai
+      EMBEDDING_MODEL: gemini-embedding-001
+      EMBEDDING_DIMENSIONS: "1536"
+      SPRING_AI_OPENAI_EMBEDDING_EMBEDDINGSPATH: /embeddings
+      SPRING_AI_OPENAI_EMBEDDING_OPTIONS_DIMENSIONS: "1536"
     depends_on:
+      agent-db:
+        condition: service_healthy
       n2f-mcp-server:
         condition: service_started
+    mem_limit: 1g
     cap_drop:
       - ALL
     networks:
       - axelor-net
+      - agent-db-net
 
 volumes:
   caddy_data:
@@ -325,5 +356,8 @@ networks:
     driver: bridge
     internal: true
   saas-data-net:     # base SaaS + Redis, sans accès Internet
+    driver: bridge
+    internal: true
+  agent-db-net:
     driver: bridge
     internal: true

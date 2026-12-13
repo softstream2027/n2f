@@ -75,6 +75,7 @@ ansible-playbook -i inventory.ini install-n2f.yml -K \
   -e n2f_git_token="$GIT_TOKEN"
   
   
+   http://n2f-agent-ai:3001
    
   ------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -104,6 +105,11 @@ scp -i ~/.ssh/mekkaoui.pem /home/audaxis/Documents/axelor/Chaima/softstream-mobi
 
  cd  /home/audaxis/Documents/axelor/Chaima/bba/n2f-mobile/android/app/build/outputs/apk/dev/debug
 scp -i ~/.ssh/mekkaoui.pem /home/audaxis/Documents/axelor/Chaima/bba/n2f-mobile/android/app/build/outputs/apk/dev/debug/app-dev-debug.apk  ubuntu@83.228.244.59:/mnt/data/mobile-n2f/app-n2f.apk
+
+
+scp -i ~/.ssh/mekkaoui.pem  /home/audaxis/Documents/axelor/Chaima/bba/n2f-mobile/dist/n2f-store-v9.0.10-73.apk  ubuntu@83.228.244.59:/mnt/data/mobile-n2f/app-n2f.apk
+
+
 
   ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   
@@ -713,7 +719,48 @@ scp -i ~/.ssh/mekkaoui.pem  ubuntu@83.228.244.59:/mnt/data/n2f/messages_de.csv /
 
 
 
+--
+keytool -genkeypair -v   -keystore n2f-release.keystore   -alias n2f   -keyalg RSA -keysize 2048 -validity 10000
+Entrez le mot de passe du fichier de clés :!!!Chaima!!!2027!!!
+Ressaisissez le nouveau mot de passe : 
+Quels sont vos nom et prénom ?
+  [Unknown]:  Chaima Mekkaoui
+Quel est le nom de votre unité organisationnelle ?
+  [Unknown]:  N2F
+Quel est le nom de votre entreprise ?
+  [Unknown]:  N2F
+Quel est le nom de votre ville de résidence ?
+  [Unknown]:  
+Quel est le nom de votre état ou province ?
+  [Unknown]:  
+Quel est le code pays à deux lettres pour cette unité ?
+  [Unknown]:  
+Est-ce CN=Chaima Mekkaoui, OU=N2F, O=N2F, L=Unknown, ST=Unknown, C=Unknown ?
+  [non]:  non
+Quels sont vos nom et prénom ?
+  [Chaima Mekkaoui]:  
+Quel est le nom de votre unité organisationnelle ?
+  [N2F]:  
+Quel est le nom de votre entreprise ?
+  [N2F]:  
+Quel est le nom de votre ville de résidence ?
+  [Unknown]:  Suisse
+Quel est le nom de votre état ou province ?
+  [Unknown]:  
+Quel est le code pays à deux lettres pour cette unité ?
+  [Unknown]:  CH
+Est-ce CN=Chaima Mekkaoui, OU=N2F, O=N2F, L=Suisse, ST=Unknown, C=CH ?
+  [non]:  oui
+
+Génération d'une paire de clés RSA de 2 048 bits et d'un certificat auto-signé (SHA256withRSA) d'une validité de 10 000 jours
+        pour : CN=Chaima Mekkaoui, OU=N2F, O=N2F, L=Suisse, ST=Unknown, C=CH
+[Stockage de n2f-release.keystore]
+
+
+mkdir -p /home/audaxis/Documents/axelor/Chaima/secrets && cp n2f-release.keystore /home/audaxis/Documents/axelor/Chaima/secrets
 
 
 
+N2f2026@outlook.fR
+Mdp 987654321
 
