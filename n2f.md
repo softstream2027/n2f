@@ -109,17 +109,44 @@ scp -i ~/.ssh/mekkaoui.pem /home/audaxis/Documents/axelor/Chaima/bba/n2f-mobile/
 
 scp -i ~/.ssh/mekkaoui.pem  /home/audaxis/Documents/axelor/Chaima/bba/n2f-mobile/dist/n2f-store-v9.0.10-73.apk  ubuntu@83.228.244.59:/mnt/data/mobile-n2f/app-n2f.apk
 
+  ----------------------------------------------------------------------------------------------------------------
+  AI Images
 
 scp -i ~/.ssh/mekkaoui.pem  /home/audaxis/Documents/axelor/Chaima/n2f/ticket_resto.jpeg ubuntu@83.228.244.59:/tmp/
 
 cd /mnt/data/n2f
 API_KEY=$(docker compose exec -T n2f-agent-ai sh -c 'printf %s "$AGENT_API_KEY"')
-
+ 
 curl -sS -w '\nHTTP %{http_code}\n' -X POST http://localhost:3001/api/v1/expenses/scan \
   -H "X-API-Key: $API_KEY" \
   -F "file=@/tmp/ticket_resto.jpeg;type=image/jpeg"
   
+--->
 
+{"draft":{"expenseDate":"2026-07-28","merchantName":"Amavita","merchantCity":"Montreux","category":"Autre","currency":"CHF","totalAmount":93.85,"taxAmount":7.03,
+"untaxedAmount":null,"taxRate":8.1,"paymentMethod":"Visa Debit","invoiceNumber":null,"description":"Vichy Minéral 89, La Roche Posay Anthelios","confidence":0.95,
+"missingFields":[],"validationWarnings":[],"policyWarnings":[]},"provider":"gemini","filename":"ticket_resto.jpeg","pages":1}
+
+
+scp -i ~/.ssh/mekkaoui.pem  /home/audaxis/Documents/axelor/Chaima/n2f/Facture.pdf ubuntu@83.228.244.59:/tmp/
+
+
+ 
+  
+  curl -sS -w '\nHTTP %{http_code}\n' -X POST http://localhost:3001/api/v1/expenses/scan   -H "X-API-Key: $API_KEY"   -F "file=@/tmp/Facture.pdf;type=application/pdf"
+  
+{"draft":{"expenseDate":"2026-10-27","merchantName":"Infomaniak Network SA","merchantCity":"Genève","category":"Telecom","currency":"EUR","totalAmount":81.00,"taxAmount":0.0,"untaxedAmount":81.00,"taxRate":0.0,"paymentMethod":"Carte de crédit (Visa)","invoiceNumber":"8473293","description":"Serveur Cloud 4 CPU, 12 Go RAM, 250 Go de stockage","confidence":0.95,"missingFields":[],"validationWarnings":[],"policyWarnings":[]},"provider":"gemini","filename":"Facture.pdf","pages":1}
+
+HTTP 200
+
+
+  ----------------------------------------------------------------------------------------------------------------
+  curl -sS -w '\nHTTP %{http_code}\n' -X POST http://localhost:3001/api/v1/expenses/scan \
+  -H "X-API-Key: $API_KEY" \
+  -F "file=@/tmp/Facture.pdf;type=application/pdf"  -o /tmp/scan.json
+  
+  python3 -m json.tool /tmp/scan.json
+  
   ----------------------------------------------------------------------------------------------------------------
   AI
 
@@ -136,6 +163,10 @@ ID | Employé | Période | Statut | Montant HT | Montant TVA | Montant TTC | Dev
 \n*Les montants sont indiqués en devise de la note (CHF ou EUR).  
 \nLes dates d’envoi sont nulles sauf pour la note #1 qui a été envoyée le 12/12/2026.*",
 "conversationId":"47744172-9231-48e9-aef0-0bb048a485e3","provider":"groq"}
+
+  
+  
+ 
 
   
   -----------------------------------------------------------------------------------
