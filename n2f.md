@@ -147,6 +147,7 @@ HTTP 200
   
   python3 -m json.tool /tmp/scan.json
   
+  
   ----------------------------------------------------------------------------------------------------------------
   AI
 
@@ -163,11 +164,25 @@ ID | Employé | Période | Statut | Montant HT | Montant TVA | Montant TTC | Dev
 \n*Les montants sont indiqués en devise de la note (CHF ou EUR).  
 \nLes dates d’envoi sont nulles sauf pour la note #1 qui a été envoyée le 12/12/2026.*",
 "conversationId":"47744172-9231-48e9-aef0-0bb048a485e3","provider":"groq"}
+------------------------------------------------------------------------------------------------------------------------------------------
 
-  
-  
- 
+ curl -X POST http://localhost:3001/api/v1/expenses/scan   -H "X-API-Key: $API_KEY"   -F "file=@ticket_resto.jpeg;type=image/jpeg"   -F "create=true" -F "confirm=true" -F "employeeId=19" -F "expenseProductId=43" -F "expenseId=1"
 
+{"draft":{"expenseDate":"2026-07-28","merchantName":"Amavita","merchantCity":"Montreux","category":"Fournitures","currency":"CHF","totalAmount":93.85,"taxAmount":7.03,"untaxedAmount":86.82,"taxRate":8.1,
+"paymentMethod":"Visa Debit","invoiceNumber":null,"description":"Vichy Minéral 89, La Roche Posay Anthelios","confidence":0.95,"missingFields":[],"validationWarnings":[],"policyWarnings":[]},
+"provider":"gemini","filename":"ticket_resto.jpeg","pages":1,"creation":{"requested":true,"confirmed":true,"created":true,"expenseLineId":11,"expenseId":1,"status":"attached",
+"message":"[{\"text\":\"✅ Mise à jour réussie de la note de frais.\\n\\n{\\n  \\\"version\\\": 10,\\n  \\\"expenseId\\\": 1\\n}\"}]","missingParameters":[]}} 
+
+---------------
+curl -X POST http://localhost:3001/api/v1/expenses/scan \
+  -H "X-API-Key: $API_KEY" \
+  -F "file=@ticket_resto.jpeg;type=image/jpeg" \
+  -F "create=true" \
+-F "confirm=true" \
+-F "employeeId=19" \
+-F "expenseProductId=43" \
+-F "expenseId=1"
+  
   
   -----------------------------------------------------------------------------------
   
