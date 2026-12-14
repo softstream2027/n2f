@@ -259,13 +259,15 @@ services:
   # ───────────── MCP SERVER ─────────────
   n2f-mcp-server:
     <<: *hardened
-    image: softstream2027/n2f-mcp-server:main
+    image: softstream2027/n2f-mcp-expense:latest
     pull_policy: always
     container_name: n2f-mcp-server
     environment:
       AXELOR_BASE_URL: "${AXELOR_BASE_URL:?AXELOR_BASE_URL manquant}"
       AXELOR_USERNAME: "${AXELOR_USERNAME:?AXELOR_USERNAME manquant}"
       AXELOR_PASSWORD: "${AXELOR_PASSWORD:?AXELOR_PASSWORD manquant}"
+      MCP_API_KEY: "${MCP_API_KEY:-local-docker-test-key}"
+      MCP_BIND: "${MCP_BIND:-0.0.0.0}"
       MCP_HOST: "${MCP_HOST:-0.0.0.0}"
       MCP_PORT: "${MCP_PORT:-3000}"
     ports:
