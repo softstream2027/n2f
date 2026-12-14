@@ -328,6 +328,7 @@ services:
       SPRING_AI_OPENAI_EMBEDDING_EMBEDDINGSPATH: /embeddings
       SPRING_AI_OPENAI_EMBEDDING_OPTIONS_DIMENSIONS: "1536"
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      MCP_API_KEY: "${MCP_API_KEY:-local-docker-test-key}"
     depends_on:
       agent-db:
         condition: service_healthy
