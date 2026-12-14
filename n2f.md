@@ -110,8 +110,35 @@ scp -i ~/.ssh/mekkaoui.pem /home/audaxis/Documents/axelor/Chaima/bba/n2f-mobile/
 scp -i ~/.ssh/mekkaoui.pem  /home/audaxis/Documents/axelor/Chaima/bba/n2f-mobile/dist/n2f-store-v9.0.10-73.apk  ubuntu@83.228.244.59:/mnt/data/mobile-n2f/app-n2f.apk
 
 
+scp -i ~/.ssh/mekkaoui.pem  /home/audaxis/Documents/axelor/Chaima/n2f/ticket_resto.jpeg ubuntu@83.228.244.59:/tmp/
 
-  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+cd /mnt/data/n2f
+API_KEY=$(docker compose exec -T n2f-agent-ai sh -c 'printf %s "$AGENT_API_KEY"')
+
+curl -sS -w '\nHTTP %{http_code}\n' -X POST http://localhost:3001/api/v1/expenses/scan \
+  -H "X-API-Key: $API_KEY" \
+  -F "file=@/tmp/ticket_resto.jpeg;type=image/jpeg"
+  
+
+  ----------------------------------------------------------------------------------------------------------------
+  AI
+
+  API_KEY=$(docker compose exec -T n2f-agent-ai sh -c 'printf %s "$AGENT_API_KEY"')
+ 
+  curl -X POST http://localhost:3001/api/v1/chat   -H 'Content-Type: application/json'   -H "X-API-Key: $API_KEY"   -d '{"message":"Liste les détails des notes de frais pour tous"}'
+
+{"answer":"Voici les trois notes de frais existantes :\n\n| # | 
+ID | Employé | Période | Statut | Montant HT | Montant TVA | Montant TTC | Devise | Date d’envoi |\n|
+---|----|---------|---------|--------|------------|-------------|------------|--------|--------------|\n| 
+1 | 3 | T0078 – Bassem Ben Abbès | 11/AF2026 | Brouillon | 0,00 € | 0,00 € | 0,00 € | CHF | – |\n| 
+2 | 2 | T0078 – Bassem Ben Abbès | 12/AF2026 | Brouillon | 92,51 € | 7,49 € | 100,00 € | CHF | – |\n| 
+3 | 1 | T0067 – Admin            | 10/AF2026 | Validée   | 150,00 € | 0,00 € | 150,00 € | EUR | 12/12/2026 |\n
+\n*Les montants sont indiqués en devise de la note (CHF ou EUR).  
+\nLes dates d’envoi sont nulles sauf pour la note #1 qui a été envoyée le 12/12/2026.*",
+"conversationId":"47744172-9231-48e9-aef0-0bb048a485e3","provider":"groq"}
+
+  
+  -----------------------------------------------------------------------------------
   
   ansible-playbook -i inventory.ini install-n2f.yml -K \
   -e n2f_reset_all=true \
