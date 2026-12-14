@@ -173,6 +173,10 @@ ID | Employé | Période | Statut | Montant HT | Montant TVA | Montant TTC | Dev
 "provider":"gemini","filename":"ticket_resto.jpeg","pages":1,"creation":{"requested":true,"confirmed":true,"created":true,"expenseLineId":11,"expenseId":1,"status":"attached",
 "message":"[{\"text\":\"✅ Mise à jour réussie de la note de frais.\\n\\n{\\n  \\\"version\\\": 10,\\n  \\\"expenseId\\\": 1\\n}\"}]","missingParameters":[]}} 
 
+
+
+
+
 ---------------
 curl -X POST http://localhost:3001/api/v1/expenses/scan \
   -H "X-API-Key: $API_KEY" \

@@ -33,6 +33,7 @@ services:
       AXELOR_DOMAIN: ${AXELOR_DOMAIN:?AXELOR_DOMAIN manquant}
       SAAS_DOMAIN: ${SAAS_DOMAIN:?SAAS_DOMAIN manquant}
       API_DOMAIN: ${API_DOMAIN:?API_DOMAIN manquant}
+      AGENT_AI_DOMAIN: ${AGENT_AI_DOMAIN:-agent-ai-taysirflow.duckdns.org}
     ports:
       - "80:80"
       - "443:443"
@@ -338,6 +339,7 @@ services:
     cap_drop:
       - ALL
     networks:
+      - proxy-net
       - axelor-net
       - agent-db-net
 

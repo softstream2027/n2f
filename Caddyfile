@@ -66,3 +66,12 @@
 	}
 	reverse_proxy backend:4000
 }
+
+# Agent IA N2F
+{$AGENT_AI_DOMAIN} {
+	tls {
+		protocols tls1.2 tls1.3
+	}
+	import common
+	reverse_proxy n2f-agent-ai:3001
+}
