@@ -105,6 +105,10 @@ services:
       APP_LOAD_APPS: ${APP_LOAD_APPS:-}
       ENABLE_QUARTZ: ${ENABLE_QUARTZ:-false}
       APP_LOGO: ${APP_LOGO:-img/n2f.png}
+      # Clé de l'agent IA (lue par le module chatbot si le champ « Clé API » de la config est vide)
+      AGENT_API_KEY: ${AGENT_API_KEY:?AGENT_API_KEY manquant}
+      # Clé Groq pour l'import de factures (ChatBotController.importInvoiceIA) ; URL optionnelle : AI_EXTRACT_URL
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
       # ENCRYPTION_PASSWORD: ${ENCRYPTION_PASSWORD}
     expose:
       - "8080"

@@ -50,7 +50,7 @@ cd /mnt/data/n2f/ansible
  
   -------------
   export GITLAB_TOKEN='glpat-DBt_yMzkhQfzpfQD8dVw-WM6MQpvOjEKdToxcWV2cA8.01.171909ogb'
-export GIT_TOKEN='votre_token_github'
+export GIT_TOKEN=''
 
 ansible-playbook -i inventory.ini install-n2f.yml -K \
   -e n2f_reset_all=true \
