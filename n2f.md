@@ -75,7 +75,7 @@ ansible-playbook -i inventory.ini install-n2f.yml -K \
   -e n2f_confirm_delete=OUI
   
   
-   GITLAB_TOKEN='glpat-DBt_yMzkhQfzpfQD8dVw-WM6MQpvOjEKdToxcWV2cA8.01.171909ogb' ./Rebuild.sh
+   GITLAB_TOKEN='glpat-DBt_yMzkhQfzpfQD8dVw-WM6MQpvOjEKdToxcWV2cA8.01.171909ogb' GIT_TOKEN='' ./Rebuild.sh
    
    cd /mnt/data/n2f/ansible
 
