@@ -32,7 +32,7 @@ sudo chown ubuntu:ubuntu /mnt/data/mobile-n2f
 git clone https://github.com/softstream2027/n2f.git
 cd n2f/
 ls -la
-cp .env.example .env
+# cp .env.example .env
 nano .env.saas
 
 nano .env
@@ -47,8 +47,7 @@ sudo apt install -y ansible-core
 
 cd /mnt/data/n2f/ansible
 
- 
-  -------------
+
   export GITLAB_TOKEN='glpat-DBt_yMzkhQfzpfQD8dVw-WM6MQpvOjEKdToxcWV2cA8.01.171909ogb'
 export GIT_TOKEN=''
 
