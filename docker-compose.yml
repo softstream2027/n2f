@@ -275,6 +275,7 @@ services:
       MCP_BIND: "${MCP_BIND:-0.0.0.0}"
       MCP_HOST: "${MCP_HOST:-0.0.0.0}"
       MCP_PORT: "${MCP_PORT:-3000}"
+      AXELOR_EXPENSE_PRINT_ACTION: "${AXELOR_EXPENSE_PRINT_ACTION:-action-method-print-template}"
     ports:
       - "${MCP_PORT:-3000}:3000"
     depends_on:
