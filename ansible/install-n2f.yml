@@ -503,10 +503,6 @@
       changed_when: false
       failed_when: false
 
-    - name: Login to Docker Hub
-      community.docker.docker_login:
-        username: "{{ dockerhub_username }}"
-        password: "{{ dockerhub_token }}"
         
     # ------------------------------------------------------------------ démarrage
     - name: Démarrer la stack
