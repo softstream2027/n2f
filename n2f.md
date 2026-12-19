@@ -116,6 +116,8 @@ https://taysirflow.duckdns.org/#/ds/admin.root.templating.template/edit/4
  
  cd  /home/audaxis/Documents/axelor/Chaima/softstream-mobile/app/build/intermediates/apk/debug
  
+ sudo chown ubuntu:ubuntu /mnt/data/mobile-n2f
+ 
 scp -i ~/.ssh/mekkaoui.pem /home/audaxis/Documents/axelor/Chaima/softstream-mobile/app/build/intermediates/apk/debug/app-debug.apk   ubuntu@83.228.244.59:/mnt/data/mobile-n2f/app-n2f.apk
 
 
