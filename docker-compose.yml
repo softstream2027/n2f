@@ -264,7 +264,7 @@ services:
   # ───────────── MCP SERVER ─────────────
   n2f-mcp-server:
     <<: *hardened
-    image: softstream2027/n2f-mcp-expense:latest
+    image: softstream2027/n2f-mcp-expense:sha-644569f
     pull_policy: always
     container_name: n2f-mcp-server
     environment:
