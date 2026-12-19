@@ -338,6 +338,7 @@ services:
       TELEGRAM_BOT_TOKEN: "${TELEGRAM_BOT_TOKEN:-}"
       TELEGRAM_CHAT_ID: "${TELEGRAM_CHAT_ID:-}"
       TELEGRAM_WEBHOOK_SECRET: "${TELEGRAM_WEBHOOK_SECRET:-}"
+      AXELOR_EXPENSE_PRINT_ACTION: "${AXELOR_EXPENSE_PRINT_ACTION:-action-method-print-template}"
     depends_on:
       agent-db:
         condition: service_healthy
