@@ -63,6 +63,25 @@ ansible-playbook -i inventory.ini install-n2f.yml -K \
   -e "n2f_git_token=${GIT_TOKEN}"
   
   -------------------
+  cd /mnt/data/n2f
+export TELEGRAM_BOT_TOKEN=$(grep -E '^TELEGRAM_BOT_TOKEN=' .env | cut -d= -f2- | tr -d "\"'\r")
+export TELEGRAM_WEBHOOK_SECRET=$(grep -E '^TELEGRAM_WEBHOOK_SECRET=' .env | cut -d= -f2- | tr -d "\"'\r")
+echo ${#TELEGRAM_BOT_TOKEN} ${#TELEGRAM_WEBHOOK_SECRET}
+46 64
+ubuntu@ov-b9bf2c:/mnt/data/n2f$ curl -X POST "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook"   -d "url=https://taysirflow.duckdns.org//telegram/webhook"   -d "secret_token=$TELEGRAM_WEBHOOK_SECRET"   -d 'allowed_updates=["message"]'
+{"ok":true,"result":true,"description":"Webhook was set"}ubuntu@ov-b9bf2c:/mnt/data/n2f$ 
+
+
+
+export AGENT_ADMIN_API_KEY=$(grep -E '^AGENT_ADMIN_API_KEY=' .env | cut -d= -f2- | tr -d "\"'\r")
+
+curl -X PUT http://localhost:3001/api/v1/telegram/links \
+  -H "X-API-Key: $AGENT_ADMIN_API_KEY" -H "Content-Type: application/json" \
+  -d '{"telegramUserId": 9181961283, "employeeId": 19, "label": "Admin Test"}'
+  
+  curl -s http://localhost:3001/api/v1/telegram/links -H "X-API-Key: $AGENT_ADMIN_API_KEY"
+  
+  ---------------------
   
   ansible-playbook -i inventory.ini install-n2f.yml -K \
   -e n2f_reset_all=true \
