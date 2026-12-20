@@ -264,11 +264,14 @@ services:
   # ───────────── MCP SERVER ─────────────
   n2f-mcp-server:
     <<: *hardened
-    image: softstream2027/n2f-mcp-expense:develop
+    image: softstream2027/n2f-mcp-expense:n2f
     pull_policy: always
     container_name: n2f-mcp-server
     environment:
       AXELOR_BASE_URL: "${AXELOR_BASE_URL:?AXELOR_BASE_URL manquant}"
+      MCP_INTERNAL_KEY: "${MCP_INTERNAL_KEY:?MCP_INTERNAL_KEY manquant}"
+      EXPENSE_WRITE_ENABLED: "${EXPENSE_WRITE_ENABLED:-true}"
+      EXPENSE_LINES_FIELD: "${EXPENSE_LINES_FIELD:-generalExpenseLineList}"
       AXELOR_USERNAME: "${AXELOR_USERNAME:?AXELOR_USERNAME manquant}"
       AXELOR_PASSWORD: "${AXELOR_PASSWORD:?AXELOR_PASSWORD manquant}"
       MCP_API_KEY: "${MCP_API_KEY:-local-docker-test-key}"
@@ -308,7 +311,7 @@ services:
 
   n2f-agent-ai:
     <<: *hardened
-    image: ${DOCKERHUB_NAMESPACE:-softstream2027}/${IMAGE_NAME:-n2f-agent-ai}:develop
+    image: ${DOCKERHUB_NAMESPACE:-softstream2027}/${IMAGE_NAME:-n2f-agent-ai}:n2f
     pull_policy: always
     container_name: n2f-agent-ai
     ports:
@@ -320,11 +323,20 @@ services:
       AGENT_API_KEY: ${AGENT_API_KEY:?AGENT_API_KEY manquant}
       AGENT_ADMIN_API_KEY: ${AGENT_ADMIN_API_KEY:?AGENT_ADMIN_API_KEY manquant}
       AXELOR_MCP_URL: http://n2f-mcp-server:3000
+      MCP_SERVER_URL: http://n2f-mcp-server:3000
+      MCP_INTERNAL_KEY: "${MCP_INTERNAL_KEY:?MCP_INTERNAL_KEY manquant}"
+      AGENT_JWT_SECRET: ${AGENT_JWT_SECRET}
       AXELOR_MCP_ENDPOINT: /mcp
+      AXELOR_BASE_URL: "${AXELOR_BASE_URL:?AXELOR_BASE_URL manquant}"
       AGENT_DEFAULT_PROVIDER: groq
       GROQ_API_KEY: ${GROQ_API_KEY:?GROQ_API_KEY manquant}
       GEMINI_API_KEY: ${GEMINI_API_KEY:?GEMINI_API_KEY manquant}
       LLM_MODEL: ${LLM_MODEL:-openai/gpt-oss-20b}
+      RECEIPT_MODEL: ${RECEIPT_MODEL:-qwen/qwen3.8-27b}
+      AGENT_VISION_PROVIDER: ${AGENT_VISION_PROVIDER:-groq}
+      AGENT_VISION_FALLBACK: ${AGENT_VISION_FALLBACK:-gemini}$
+      GEMINI_VISION_MODEL: ${GEMINI_VISION_MODEL:-gemini-3.5-flash}
+      RECEIPT_CURRENCY: ${RECEIPT_CURRENCY:-}
       AI_API_KEY: ${GROQ_API_KEY:?GROQ_API_KEY manquant}
       AGENT_VISION_PROVIDER: gemini
       AGENT_DEFAULT_CURRENCY: TND
