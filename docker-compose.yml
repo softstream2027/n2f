@@ -338,7 +338,6 @@ services:
       GEMINI_VISION_MODEL: ${GEMINI_VISION_MODEL:-gemini-3.5-flash}
       RECEIPT_CURRENCY: ${RECEIPT_CURRENCY:-}
       AI_API_KEY: ${GROQ_API_KEY:?GROQ_API_KEY manquant}
-      AGENT_VISION_PROVIDER: gemini
       AGENT_DEFAULT_CURRENCY: TND
       EMBEDDING_API_KEY: ${GEMINI_API_KEY}
       EMBEDDING_BASE_URL: https://generativelanguage.googleapis.com/v1beta/openai
