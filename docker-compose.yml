@@ -352,6 +352,8 @@ services:
       TELEGRAM_CHAT_ID: "${TELEGRAM_CHAT_ID:-}"
       TELEGRAM_WEBHOOK_SECRET: "${TELEGRAM_WEBHOOK_SECRET:-}"
       AXELOR_EXPENSE_PRINT_ACTION: "${AXELOR_EXPENSE_PRINT_ACTION:-action-method-print-template}"
+      AGENT_CORS_ORIGINS: https://${AXELOR_DOMAIN}
+      SERVER_FORWARD_HEADERS_STRATEGY: native
     depends_on:
       agent-db:
         condition: service_healthy
