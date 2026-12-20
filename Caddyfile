@@ -26,10 +26,17 @@
 	request_body {
 		max_size 20MB
 	}
-	reverse_proxy app:8080 {
-		transport http {
-			read_timeout 1800s
-			write_timeout 1800s
+
+	handle_path /agent/* {
+		reverse_proxy n2f-agent-ai:3001
+	}
+
+	handle {
+		reverse_proxy app:8080 {
+			transport http {
+				read_timeout 1800s
+				write_timeout 1800s
+			}
 		}
 	}
 }
