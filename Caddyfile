@@ -27,8 +27,13 @@
 		max_size 20MB
 	}
 
+	# Agent IA : même origine qu'Axelor (cookie de session, pas de CORS)
 	handle_path /agent/* {
-		reverse_proxy n2f-agent-ai:3001
+		reverse_proxy n2f-agent-ai:3001 {
+			transport http {
+				read_timeout 120s
+			}
+		}
 	}
 
 	handle {
