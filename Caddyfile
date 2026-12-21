@@ -31,7 +31,7 @@
 	handle_path /agent/* {
 		reverse_proxy n2f-agent-ai:3001 {
 			transport http {
-				read_timeout 120s
+				read_timeout 300s
 			}
 		}
 	}
