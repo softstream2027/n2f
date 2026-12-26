@@ -100,7 +100,7 @@ services:
       # L'entrypoint gère déjà db.default.ddl=update, data.upload.dir, data.export.dir, etc.
       AXELOR_CONFIG_APPLICATION_BASE_URL: https://${AXELOR_DOMAIN}
       AXELOR_CONFIG_SESSION_TIMEOUT: "60"
-      ADDITIONAL_PROPERTIES: "auth.local.basic-auth=indirect,direct"
+      #ADDITIONAL_PROPERTIES: "auth.local.basic-auth=indirect,direct"
       APP_DEMO_DATA: ${APP_DEMO_DATA:-false}
       APP_LOAD_APPS: ${APP_LOAD_APPS:-}
       ENABLE_QUARTZ: ${ENABLE_QUARTZ:-false}
